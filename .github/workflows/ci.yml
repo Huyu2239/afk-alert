@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  build-and-verify:
+    runs-on: macos-15
+    env:
+      HOME: /tmp/afk-alert-home
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare isolated HOME
+        run: mkdir -p "$HOME"
+
+      - name: Show toolchain
+        run: swift --version
+
+      - name: Build app
+        run: swift build --disable-sandbox --product AFKAlertApp
+
+      - name: Run verification
+        run: swift run --disable-sandbox AFKAlertVerification
+
+      - name: Build app bundle
+        run: |
+          APP_BUNDLE_IDENTIFIER=dev.afkalert.ci \
+          APP_VERSION=0.1.0 \
+          APP_BUILD_NUMBER=1 \
+          Scripts/build-app-bundle.sh
